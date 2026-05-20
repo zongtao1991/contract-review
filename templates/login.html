@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理员登录 - 合同审查平台</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #242836;
+    --surface3: #2e3347;
+    --border: #3a4158;
+    --text: #e4e6f0;
+    --text2: #9498b0;
+    --accent: #6c7eff;
+    --red: #ff4d6a;
+    --green: #26de81;
+    --radius: 12px;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, var(--bg) 0%, #0a0d14 100%);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+  }
+  
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  
+  .login-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  
+  .login-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+    box-shadow: 0 4px 16px rgba(108,126,255,0.3);
+  }
+  
+  .login-header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  
+  .login-header p {
+    color: var(--text2);
+    font-size: 14px;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  
+  .form-group input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(108,126,255,0.2);
+  }
+  
+  .form-group input::placeholder {
+    color: var(--text2);
+  }
+  
+  .error-message {
+    background: rgba(255,77,106,0.1);
+    border: 1px solid rgba(255,77,106,0.3);
+    color: var(--red);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    display: none;
+  }
+  
+  .error-message.show {
+    display: block;
+    animation: shake 0.4s ease-in-out;
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  
+  .login-btn {
+    width: 100%;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, var(--accent), #4f5bdb);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  
+  .login-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(108,126,255,0.4);
+  }
+  
+  .login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+  
+  .login-btn .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+  
+  .login-btn.loading .spinner {
+    display: block;
+  }
+  
+  .login-btn.loading .btn-text {
+    display: none;
+  }
+  
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  
+  .back-link {
+    text-align: center;
+    margin-top: 24px;
+  }
+  
+  .back-link a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .back-link a:hover {
+    color: var(--accent);
+  }
+  
+  .hint-box {
+    margin-top: 24px;
+    padding: 16px;
+    background: var(--surface2);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  
+  .hint-box strong {
+    color: var(--text);
+  }
+  
+  .hint-box p {
+    margin-top: 6px;
+  }
+  
+  .hint-box code {
+    background: var(--surface3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    color: var(--green);
+  }
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-icon">🔐</div>
+      <h1>管理员登录</h1>
+      <p>请输入管理员凭证以访问后台</p>
+    </div>
+    
+    <div class="error-message" id="errorMsg">用户名或密码错误</div>
+    
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">用户名</label>
+        <input type="text" id="username" placeholder="请输入用户名" autocomplete="username" autofocus>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">密码</label>
+        <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
+      </div>
+      
+      <button type="submit" class="login-btn" id="loginBtn">
+        <span class="spinner"></span>
+        <span class="btn-text">登 录</span>
+      </button>
+    </form>
+    
+    <div class="back-link">
+      <a href="/">← 返回首页</a>
+    </div>
+    
+    <div class="hint-box">
+      <strong>💡 提示</strong>
+      <p>默认账号密码可通过环境变量配置：</p>
+      <p><code>ADMIN_USERNAME</code> 用户名，默认: <code>admin</code></p>
+      <p><code>ADMIN_PASSWORD</code> 密码，默认: <code>admin123</code></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+
+const loginForm = $('#loginForm');
+const usernameInput = $('#username');
+const passwordInput = $('#password');
+const loginBtn = $('#loginBtn');
+const errorMsg = $('#errorMsg');
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value;
+  
+  if (!username || !password) {
+    showError('请输入用户名和密码');
+    return;
+  }
+  
+  loginBtn.classList.add('loading');
+  loginBtn.disabled = true;
+  hideError();
+  
+  try {
+    const resp = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    
+    const data = await resp.json();
+    
+    if (resp.ok && data.success) {
+      const redirectTo = new URLSearchParams(window.location.search).get('redirect') || '/admin';
+      window.location.href = redirectTo;
+    } else {
+      showError(data.detail || '登录失败');
+    }
+    
+  } catch (e) {
+    showError('网络错误，请重试');
+  } finally {
+    loginBtn.classList.remove('loading');
+    loginBtn.disabled = false;
+  }
+});
+
+function showError(msg) {
+  errorMsg.textContent = msg;
+  errorMsg.classList.add('show');
+}
+
+function hideError() {
+  errorMsg.classList.remove('show');
+}
+
+passwordInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    loginForm.dispatchEvent(new Event('submit'));
+  }
+});
+</script>
+
+</body>
+</html>

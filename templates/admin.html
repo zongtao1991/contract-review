@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 - 合同审查平台</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #242836;
+    --surface3: #2e3347;
+    --border: #3a4158;
+    --text: #e4e6f0;
+    --text2: #9498b0;
+    --accent: #6c7eff;
+    --red: #ff4d6a;
+    --orange: #ff9f43;
+    --green: #26de81;
+    --blue: #4da6ff;
+    --radius: 12px;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  
+  .header {
+    height: 64px;
+    padding: 0 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+  
+  .header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .header .badge {
+    background: linear-gradient(135deg, rgba(108,126,255,0.15), rgba(167,139,250,0.15));
+    border: 1px solid rgba(108,126,255,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  
+  .nav-tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 8px; }
+  
+  .nav-tab {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  
+  .nav-tab.active { background: var(--accent); color: #fff; font-weight: 500; }
+  .nav-tab:hover { color: var(--text); background: var(--surface3); }
+  
+  .back-btn {
+    padding: 8px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  
+  .back-btn:hover { background: var(--surface3); }
+  
+  .main-container { display: flex; min-height: calc(100vh - 64px); }
+  
+  .sidebar {
+    width: 240px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    padding: 20px 0;
+  }
+  
+  .sidebar-item {
+    padding: 12px 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--text2);
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+  
+  .sidebar-item:hover { color: var(--text); background: var(--surface2); }
+  .sidebar-item.active { color: var(--accent); background: rgba(108,126,255,0.1); border-left-color: var(--accent); }
+  
+  .sidebar-item .icon { font-size: 18px; }
+  
+  .content { flex: 1; padding: 24px; overflow-y: auto; }
+  
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+  
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  
+  .stat-card .icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+  
+  .stat-card .icon.blue { background: rgba(77,166,255,0.15); }
+  .stat-card .icon.green { background: rgba(38,222,129,0.15); }
+  .stat-card .icon.red { background: rgba(255,77,106,0.15); }
+  .stat-card .icon.orange { background: rgba(255,159,67,0.15); }
+  .stat-card .icon.purple { background: rgba(167,139,250,0.15); }
+  
+  .stat-card .number {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  
+  .stat-card .label {
+    font-size: 13px;
+    color: var(--text2);
+  }
+  
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+  }
+  
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .card-header h3 { font-size: 15px; font-weight: 600; }
+  
+  .card-body { padding: 20px; }
+  
+  .table-container { overflow-x: auto; }
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  
+  th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--surface2);
+    color: var(--text2);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  
+  tr:hover td { background: var(--surface2); }
+  
+  .status-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  
+  .status-badge.completed { background: rgba(38,222,129,0.15); color: var(--green); }
+  .status-badge.running { background: rgba(77,166,255,0.15); color: var(--blue); }
+  .status-badge.pending { background: rgba(255,159,67,0.15); color: var(--orange); }
+  .status-badge.failed { background: rgba(255,77,106,0.15); color: var(--red); }
+  
+  .progress-bar {
+    height: 6px;
+    background: var(--surface3);
+    border-radius: 3px;
+    overflow: hidden;
+    width: 80px;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+  
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #5a6fe8; }
+  
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--surface3); }
+  
+  .btn-danger { background: rgba(255,77,106,0.15); color: var(--red); }
+  .btn-danger:hover { background: rgba(255,77,106,0.25); }
+  
+  .btn-group { display: flex; gap: 8px; }
+  
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text2);
+  }
+  
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+  
+  .log-container {
+    background: #0a0c12;
+    border-radius: var(--radius);
+    padding: 16px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+  
+  .log-line {
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    word-break: break-all;
+  }
+  
+  .log-line:last-child { border-bottom: none; }
+  
+  .log-line .time { color: #6c7eff; }
+  .log-line .level.info { color: var(--blue); }
+  .log-line .level.warning { color: var(--orange); }
+  .log-line .level.error { color: var(--red); }
+  .log-line .level.success { color: var(--green); }
+  
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  
+  .tab {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab.active { background: var(--accent); color: #fff; }
+  
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  
+  .refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  
+  .refresh-btn:hover { background: var(--surface3); }
+  
+  .refresh-btn.spinning { animation: spin 1s linear infinite; }
+  
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  
+  .section-header h2 { font-size: 16px; font-weight: 600; }
+  
+  .template-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  
+  .template-card .name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  
+  .template-card .desc {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+  
+  .template-card .meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  
+  .form-group { margin-bottom: 16px; }
+  
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15,17,23,0.9);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .modal.active { display: flex; }
+  
+  .modal-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .modal-header h3 { font-size: 16px; font-weight: 600; }
+  
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 24px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  
+  .modal-body { padding: 20px; }
+  
+  .modal-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <a href="/" class="back-btn"><span>←</span><span>返回前台</span></a>
+    <h1>📊 管理后台</h1>
+    <span class="badge">v2.1</span>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active">管理后台</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="refresh-btn" id="refreshAllBtn">
+      <span>🔄</span>
+      <span>刷新数据</span>
+    </button>
+    <button class="btn btn-secondary" id="logoutBtn">
+      <span>🚪</span>
+      <span>退出登录</span>
+    </button>
+  </div>
+</div>
+
+<div class="main-container">
+  <div class="sidebar">
+    <div class="sidebar-item active" data-page="dashboard">
+      <span class="icon">📈</span>
+      <span>数据概览</span>
+    </div>
+    <div class="sidebar-item" data-page="tasks">
+      <span class="icon">📋</span>
+      <span>任务历史</span>
+    </div>
+    <div class="sidebar-item" data-page="active-tasks">
+      <span class="icon">⚡</span>
+      <span>活跃任务</span>
+    </div>
+    <div class="sidebar-item" data-page="templates">
+      <span class="icon">📑</span>
+      <span>模板管理</span>
+    </div>
+    <div class="sidebar-item" data-page="logs">
+      <span class="icon">📝</span>
+      <span>系统日志</span>
+    </div>
+    <div class="sidebar-item" data-page="tools">
+      <span class="icon">🔧</span>
+      <span>系统工具</span>
+    </div>
+  </div>
+  
+  <div class="content">
+    <div class="page-section active" id="page-dashboard">
+      <div class="section-header">
+        <h2>数据概览</h2>
+      </div>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="icon blue">📊</div>
+          <div class="number" id="stat-total">0</div>
+          <div class="label">总任务数</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon green">✅</div>
+          <div class="number" id="stat-completed">0</div>
+          <div class="label">已完成</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon orange">⏳</div>
+          <div class="number" id="stat-active">0</div>
+          <div class="label">活跃任务</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon red">❌</div>
+          <div class="number" id="stat-failed">0</div>
+          <div class="label">失败任务</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon purple">🔴</div>
+          <div class="number" id="stat-avg-risk">0</div>
+          <div class="label">平均高风险/文件</div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>最近任务</h3>
+          <button class="btn btn-secondary" onclick="navigateTo('tasks')">查看全部 →</button>
+        </div>
+        <div class="card-body">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>文件名</th>
+                  <th>状态</th>
+                  <th>进度</th>
+                  <th>高风险</th>
+                  <th>合规指数</th>
+                  <th>创建时间</th>
+                </tr>
+              </thead>
+              <tbody id="recent-tasks-body">
+                <tr><td colspan="6" class="empty-state">加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>系统状态</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>AI 服务状态</label>
+              <div class="status-badge" id="ai-status-badge">检查中...</div>
+            </div>
+            <div class="form-group">
+              <label>最大文件大小</label>
+              <div id="max-file-size">100 MB</div>
+            </div>
+            <div class="form-group">
+              <label>切片阈值</label>
+              <div id="slice-threshold">10 MB</div>
+            </div>
+            <div class="form-group">
+              <label>版本</label>
+              <div id="system-version">v2.1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="page-section" id="page-tasks">
+      <div class="section-header">
+        <h2>任务历史</h2>
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="refreshTasksBtn">🔄 刷新</button>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-body">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>任务ID</th>
+                  <th>文件名</th>
+                  <th>状态</th>
+                  <th>进度</th>
+                  <th>高风险</th>
+                  <th>中风险</th>
+                  <th>合规指数</th>
+                  <th>文件大小</th>
+                  <th>AI审查</th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="tasks-body">
+                <tr><td colspan="11" class="empty-state">加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="page-section" id="page-active-tasks">
+      <div class="section-header">
+        <h2>活跃任务</h2>
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="refreshActiveTasksBtn">🔄 刷新</button>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-body" id="active-tasks-container">
+          <div class="empty-state">
+            <div class="icon">💤</div>
+            <p>暂无活跃任务</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="page-section" id="page-templates">
+      <div class="section-header">
+        <h2>模板管理</h2>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="addTemplateBtn">+ 新建模板</button>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>标准条款库</h3>
+        </div>
+        <div class="card-body" id="standard-clauses-container">
+          加载中...
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>自定义模板</h3>
+        </div>
+        <div class="card-body" id="templates-container">
+          加载中...
+        </div>
+      </div>
+    </div>
+    
+    <div class="page-section" id="page-logs">
+      <div class="section-header">
+        <h2>系统日志</h2>
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="refreshLogsBtn">🔄 刷新</button>
+        </div>
+      </div>
+      
+      <div class="tabs">
+        <div class="tab active" data-log-tab="app">应用日志</div>
+        <div class="tab" data-log-tab="ai">AI 调用日志</div>
+      </div>
+      
+      <div class="tab-content active" id="log-tab-app">
+        <div class="log-container" id="app-logs-container">
+          加载中...
+        </div>
+      </div>
+      
+      <div class="tab-content" id="log-tab-ai">
+        <div class="log-container" id="ai-logs-container">
+          加载中...
+        </div>
+      </div>
+    </div>
+    
+    <div class="page-section" id="page-tools">
+      <div class="section-header">
+        <h2>系统工具</h2>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>数据清理</h3>
+        </div>
+        <div class="card-body">
+          <p style="color: var(--text2); margin-bottom: 16px;">
+            ⚠️ 此操作将清除所有任务数据、上传文件、输出文件和报告。此操作不可撤销。
+          </p>
+          <button class="btn btn-danger" id="clearStorageBtn">🗑️ 清除所有数据</button>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>API 端点</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>健康检查</label>
+              <code style="background: var(--surface2); padding: 8px 12px; border-radius: 6px; display: block;">GET /api/health</code>
+            </div>
+            <div class="form-group">
+              <label>配置信息</label>
+              <code style="background: var(--surface2); padding: 8px 12px; border-radius: 6px; display: block;">GET /api/config</code>
+            </div>
+            <div class="form-group">
+              <label>仪表盘数据</label>
+              <code style="background: var(--surface2); padding: 8px 12px; border-radius: 6px; display: block;">GET /api/dashboard</code>
+            </div>
+            <div class="form-group">
+              <label>任务历史</label>
+              <code style="background: var(--surface2); padding: 8px 12px; border-radius: 6px; display: block;">GET /api/tasks/history</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="addTemplateModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>新建模板</h3>
+      <button class="modal-close" onclick="closeModal('addTemplateModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="addTemplateForm">
+        <div class="form-group">
+          <label>模板名称 *</label>
+          <input type="text" name="name" required placeholder="例如：买卖合同标准范本">
+        </div>
+        <div class="form-group">
+          <label>分类</label>
+          <select name="category">
+            <option value="通用">通用</option>
+            <option value="买卖合同">买卖合同</option>
+            <option value="服务合同">服务合同</option>
+            <option value="劳动合同">劳动合同</option>
+            <option value="租赁合同">租赁合同</option>
+            <option value="借款合同">借款合同</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>描述</label>
+          <textarea name="description" rows="3" placeholder="模板描述..."></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addTemplateModal')">取消</button>
+      <button class="btn btn-primary" onclick="submitTemplate()">创建</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+
+const LOGIN_URL = '/admin/login';
+
+async function adminFetch(url, options = {}) {
+    const fullOptions = {
+        ...options,
+        credentials: 'include',
+        headers: {
+            ...options.headers
+        }
+    };
+    
+    try {
+        const resp = await fetch(url, fullOptions);
+        
+        if (resp.status === 401 || resp.status === 403) {
+            console.warn('[鉴权] 会话已过期或无权限，跳转到登录页');
+            window.location.href = LOGIN_URL + '?redirect=' + encodeURIComponent(window.location.pathname);
+            return null;
+        }
+        
+        return resp;
+    } catch (e) {
+        console.error('[网络错误]', e);
+        throw e;
+    }
+}
+
+async function fetchJSON(url, options = {}) {
+    try {
+        const resp = await adminFetch(url, options);
+        if (!resp) return null;
+        if (!resp.ok) {
+            console.error('API Error:', resp.status, url);
+            return null;
+        }
+        return await resp.json();
+    } catch (e) {
+        console.error('Fetch error:', e);
+        return null;
+    }
+}
+
+async function adminLogout() {
+    if (!confirm('确定要退出登录吗？')) return;
+    
+    try {
+        const resp = await adminFetch('/api/admin/logout', {
+            method: 'POST'
+        });
+        
+        if (resp) {
+            window.location.href = LOGIN_URL;
+        }
+    } catch (e) {
+        console.error('Logout error:', e);
+        window.location.href = LOGIN_URL;
+    }
+}
+
+$$('.sidebar-item').forEach(item => {
+    item.addEventListener('click', () => {
+        $$('.sidebar-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const page = item.dataset.page;
+        navigateTo(page);
+    });
+});
+
+$$('.tab[data-log-tab]').forEach(tab => {
+    tab.addEventListener('click', () => {
+        $$('.tab[data-log-tab]').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        $$('.tab-content').forEach(c => c.classList.remove('active'));
+        $(`#log-tab-${tab.dataset.logTab}`).classList.add('active');
+    });
+});
+
+function navigateTo(page) {
+    $$('.sidebar-item').forEach(item => {
+        if (item.dataset.page === page) {
+            item.classList.add('active');
+        } else {
+            item.classList.remove('active');
+        }
+    });
+    $$('.page-section').forEach(p => p.classList.remove('active'));
+    $(`#page-${page}`).classList.add('active');
+}
+
+async function loadDashboard() {
+    const data = await fetchJSON('/api/dashboard');
+    if (!data) return;
+    
+    const stats = data.statistics || {};
+    
+    $('#stat-total').textContent = stats.total_tasks || 0;
+    $('#stat-completed').textContent = stats.completed_tasks || 0;
+    $('#stat-active').textContent = stats.active_tasks || 0;
+    $('#stat-failed').textContent = stats.failed_tasks || 0;
+    $('#stat-avg-risk').textContent = stats.average_high_risk_per_file || 0;
+    
+    const recent = data.recent_tasks || [];
+    renderRecentTasks(recent);
+}
+
+function renderRecentTasks(tasks) {
+    const tbody = $('#recent-tasks-body');
+    if (!tasks.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">暂无任务记录</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = tasks.map(task => `
+        <tr>
+            <td>${escapeHtml(task.filename || 'unknown')}</td>
+            <td><span class="status-badge ${task.status}">${getTaskStatusText(task.status)}</span></td>
+            <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="progress-bar"><div class="progress-fill" style="width:${task.progress}%"></div></div>
+                    <span>${task.progress}%</span>
+                </div>
+            </td>
+            <td><span style="color:var(--red);font-weight:600;">${task.high_risk || 0}</span></td>
+            <td><span style="color:${task.compliance_index >= 80 ? 'var(--green)' : task.compliance_index >= 60 ? 'var(--orange)' : 'var(--red)'};">${task.compliance_index?.toFixed(1) || '-'}</span></td>
+            <td>${formatDate(task.created_at)}</td>
+        </tr>
+    `).join('');
+}
+
+async function loadTasks() {
+    const data = await fetchJSON('/api/tasks/history?limit=100');
+    if (!data) return;
+    
+    const tasks = data.tasks || [];
+    const tbody = $('#tasks-body');
+    
+    if (!tasks.length) {
+        tbody.innerHTML = '<tr><td colspan="11" class="empty-state">暂无任务记录</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = tasks.map(task => `
+        <tr>
+            <td><code style="background:var(--surface2);padding:2px 8px;border-radius:4px;font-size:11px;">${task.task_id}</code></td>
+            <td>${escapeHtml(task.filename || 'unknown')}</td>
+            <td><span class="status-badge ${task.status}">${getTaskStatusText(task.status)}</span></td>
+            <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="progress-bar"><div class="progress-fill" style="width:${task.progress}%"></div></div>
+                    <span>${task.progress}%</span>
+                </div>
+            </td>
+            <td><span style="color:var(--red);">${task.high_risk || 0}</span></td>
+            <td><span style="color:var(--orange);">${task.medium_risk || 0}</span></td>
+            <td><span style="color:${task.compliance_index >= 80 ? 'var(--green)' : task.compliance_index >= 60 ? 'var(--orange)' : 'var(--red)'};">${task.compliance_index?.toFixed(1) || '-'}</span></td>
+            <td>${formatSize(task.file_size || 0)}</td>
+            <td>${task.use_ai ? '✅ 是' : '❌ 否'}</td>
+            <td>${formatDate(task.created_at)}</td>
+            <td>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="deleteTask('${task.task_id}')">删除</button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function loadActiveTasks() {
+    const data = await fetchJSON('/api/dashboard');
+    if (!data) return;
+    
+    const active = data.active_tasks || [];
+    const container = $('#active-tasks-container');
+    
+    if (!active.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="icon">💤</div>
+                <p>暂无活跃任务</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = active.map(task => `
+        <div class="template-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div>
+                    <div class="name">${escapeHtml(task.filename || 'unknown')}</div>
+                    <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text2);">
+                        <span>任务ID: ${task.task_id}</span>
+                        <span>文件大小: ${formatSize(task.file_size || 0)}</span>
+                        <span>AI审查: ${task.use_ai ? '是' : '否'}</span>
+                    </div>
+                </div>
+                <span class="status-badge ${task.status}">${getTaskStatusText(task.status)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div class="progress-bar" style="width:100%;height:8px;">
+                    <div class="progress-fill" style="width:${task.progress}%"></div>
+                </div>
+                <span style="font-weight:600;">${task.progress}%</span>
+            </div>
+            <div style="margin-top:8px;font-size:12px;color:var(--text2);">
+                ${escapeHtml(task.message || '')}
+            </div>
+        </div>
+    `).join('');
+}
+
+async function loadTemplates() {
+    const data = await fetchJSON('/api/templates');
+    if (!data) return;
+    
+    const standard = data.standard_clauses || [];
+    const custom = data.templates || [];
+    
+    const standardContainer = $('#standard-clauses-container');
+    const templatesContainer = $('#templates-container');
+    
+    if (!standard.length) {
+        standardContainer.innerHTML = '<p class="empty-state">暂无标准条款</p>';
+    } else {
+        standardContainer.innerHTML = standard.slice(0, 5).map(c => `
+            <div class="template-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div>
+                        <div class="name">${escapeHtml(c.clause_name || '')}</div>
+                        <div class="desc">${escapeHtml(c.description || '')}</div>
+                    </div>
+                    <span class="status-badge ${c.severity === 'high' ? 'failed' : c.severity === 'medium' ? 'pending' : 'completed'}">${getSeverityText(c.severity)}</span>
+                </div>
+                <div style="margin-top:8px;font-size:11px;color:var(--text2);">
+                    分类: ${escapeHtml(c.category || '-')}
+                </div>
+            </div>
+        `).join('') + (standard.length > 5 ? `<p style="text-align:center;color:var(--text2);margin-top:12px;">... 还有 ${standard.length - 5} 项条款</p>` : '');
+    }
+    
+    if (!custom.length) {
+        templatesContainer.innerHTML = '<p class="empty-state">暂无自定义模板</p>';
+    } else {
+        templatesContainer.innerHTML = custom.map(t => `
+            <div class="template-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div>
+                        <div class="name">${escapeHtml(t.name || '')}</div>
+                        <div class="desc">${escapeHtml(t.description || '')}</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteTemplate('${t.id}')">删除</button>
+                </div>
+                <div class="meta">
+                    <span>分类: ${escapeHtml(t.category || '-')}</span>
+                    <span>创建时间: ${formatDate(t.created_at)}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+}
+
+async function loadLogs() {
+    const data = await fetchJSON('/api/logs?limit=200');
+    if (!data) return;
+    
+    const appLogs = data.app_logs || [];
+    const aiLogs = data.ai_logs || [];
+    
+    renderLogContainer('#app-logs-container', appLogs);
+    renderLogContainer('#ai-logs-container', aiLogs);
+}
+
+function renderLogContainer(selector, logs) {
+    const container = $(selector);
+    if (!logs.length) {
+        container.innerHTML = '<div style="color:var(--text2);">暂无日志</div>';
+        return;
+    }
+    
+    container.innerHTML = logs.map(line => {
+        const parts = line.split(' | ');
+        let time = '', level = '', msg = '';
+        
+        if (parts.length >= 3) {
+            time = parts[0];
+            level = parts[1].toLowerCase();
+            msg = parts.slice(2).join(' | ');
+        } else {
+            msg = line;
+        }
+        
+        let levelClass = 'info';
+        if (level.includes('error') || level.includes('fail')) levelClass = 'error';
+        else if (level.includes('warn')) levelClass = 'warning';
+        else if (level.includes('success') || level.includes('complete')) levelClass = 'success';
+        
+        return `
+            <div class="log-line">
+                <span class="time">[${escapeHtml(time)}]</span>
+                <span class="level ${levelClass}">[${escapeHtml(level.toUpperCase())}]</span>
+                <span>${escapeHtml(msg)}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+async function loadHealthStatus() {
+    const data = await fetchJSON('/api/health');
+    if (!data) {
+        $('#ai-status-badge').textContent = '连接失败';
+        $('#ai-status-badge').className = 'status-badge failed';
+        return;
+    }
+    
+    const isMock = data.ai_provider === 'mock';
+    $('#ai-status-badge').textContent = isMock ? '模拟模式' : '真实AI';
+    $('#ai-status-badge').className = `status-badge ${isMock ? 'pending' : 'completed'}`;
+}
+
+async function loadConfig() {
+    const data = await fetchJSON('/api/config');
+    if (!data) return;
+    
+    $('#max-file-size').textContent = `${data.max_file_size_mb || 100} MB`;
+    $('#slice-threshold').textContent = `${data.slice_threshold_mb || 10} MB`;
+}
+
+function getTaskStatusText(status) {
+    const map = {
+        'pending': '等待中',
+        'running': '运行中',
+        'completed': '已完成',
+        'failed': '失败'
+    };
+    return map[status] || status;
+}
+
+function getSeverityText(severity) {
+    const map = {
+        'high': '高风险',
+        'medium': '中风险',
+        'low': '低风险'
+    };
+    return map[severity] || severity;
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '-';
+    try {
+        const d = new Date(dateStr);
+        return d.toLocaleString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    } catch {
+        return dateStr;
+    }
+}
+
+function formatSize(bytes) {
+    if (!bytes) return '-';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function closeModal(modalId) {
+    $(`#${modalId}`).classList.remove('active');
+}
+
+function openModal(modalId) {
+    $(`#${modalId}`).classList.add('active');
+}
+
+$('#addTemplateBtn')?.addEventListener('click', () => openModal('addTemplateModal'));
+
+async function submitTemplate() {
+    const form = $('#addTemplateForm');
+    const formData = new FormData(form);
+    
+    try {
+        const resp = await adminFetch('/api/templates', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (resp && resp.ok) {
+            closeModal('addTemplateModal');
+            form.reset();
+            loadTemplates();
+        } else {
+            alert('创建失败');
+        }
+    } catch (e) {
+        alert('创建失败: ' + e.message);
+    }
+}
+
+async function deleteTask(taskId) {
+    if (!confirm('确定要删除此任务吗？')) return;
+    
+    try {
+        const resp = await adminFetch(`/api/tasks/${taskId}`, { method: 'DELETE' });
+        if (resp && resp.ok) {
+            loadTasks();
+            loadDashboard();
+        }
+    } catch (e) {
+        alert('删除失败: ' + e.message);
+    }
+}
+
+async function deleteTemplate(templateId) {
+    if (!confirm('确定要删除此模板吗？')) return;
+    
+    try {
+        const resp = await adminFetch(`/api/templates/${templateId}`, { method: 'DELETE' });
+        if (resp && resp.ok) {
+            loadTemplates();
+        }
+    } catch (e) {
+        alert('删除失败: ' + e.message);
+    }
+}
+
+$('#logoutBtn')?.addEventListener('click', adminLogout);
+
+$('#refreshAllBtn')?.addEventListener('click', async () => {
+    const btn = $('#refreshAllBtn');
+    btn.classList.add('spinning');
+    btn.disabled = true;
+    
+    await Promise.all([
+        loadDashboard(),
+        loadTasks(),
+        loadActiveTasks(),
+        loadTemplates(),
+        loadLogs(),
+        loadHealthStatus(),
+        loadConfig()
+    ]);
+    
+    btn.classList.remove('spinning');
+    btn.disabled = false;
+});
+
+$('#refreshTasksBtn')?.addEventListener('click', loadTasks);
+$('#refreshActiveTasksBtn')?.addEventListener('click', loadActiveTasks);
+$('#refreshLogsBtn')?.addEventListener('click', loadLogs);
+
+$('#clearStorageBtn')?.addEventListener('click', async () => {
+    if (!confirm('⚠️ 确认清除所有数据？此操作不可撤销！')) return;
+    if (!confirm('再次确认：所有任务记录、上传文件、输出文件将被永久删除！')) return;
+    
+    try {
+        const resp = await adminFetch('/api/storage/clear', { method: 'DELETE' });
+        if (resp && resp.ok) {
+            alert('数据已清除');
+            loadDashboard();
+            loadTasks();
+            loadActiveTasks();
+        }
+    } catch (e) {
+        alert('清除失败: ' + e.message);
+    }
+});
+
+async function init() {
+    await Promise.all([
+        loadDashboard(),
+        loadHealthStatus(),
+        loadConfig()
+    ]);
+    
+    let refreshInterval = setInterval(() => {
+        loadDashboard();
+        loadActiveTasks();
+    }, 5000);
+}
+
+init();
+</script>
+</body>
+</html>
